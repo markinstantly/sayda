@@ -1,0 +1,836 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="en">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">\
+    <title>Sayda.ai ROI Calculator</title>\
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">\
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">\
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>\
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">\
+    <style>\
+        :root \{\
+            --primary-color: #4F46E5;\
+            --primary-dark: #4338CA;\
+            --primary-light: #818CF8;\
+            --secondary-color: #10B981;\
+            --text-color: #1F2937;\
+            --light-bg: #F9FAFB;\
+            --border-color: #E5E7EB;\
+        \}\
+        \
+        body \{\
+            font-family: 'Inter', sans-serif;\
+            color: var(--text-color);\
+            background-color: #fff;\
+        \}\
+        \
+        .sayda-container \{\
+            max-width: 1200px;\
+            margin: 0 auto;\
+            padding: 0 1rem;\
+        \}\
+        \
+        .sayda-header \{\
+            background-color: #fff;\
+            border-bottom: 1px solid var(--border-color);\
+            padding: 1rem 0;\
+        \}\
+        \
+        .sayda-footer \{\
+            background-color: var(--light-bg);\
+            padding: 2rem 0;\
+            border-top: 1px solid var(--border-color);\
+        \}\
+        \
+        .sayda-btn-primary \{\
+            background-color: var(--primary-color);\
+            color: white;\
+            padding: 0.75rem 1.5rem;\
+            border-radius: 0.375rem;\
+            font-weight: 600;\
+            transition: all 0.2s ease;\
+        \}\
+        \
+        .sayda-btn-primary:hover \{\
+            background-color: var(--primary-dark);\
+        \}\
+        \
+        .sayda-btn-secondary \{\
+            background-color: white;\
+            color: var(--primary-color);\
+            border: 1px solid var(--primary-color);\
+            padding: 0.75rem 1.5rem;\
+            border-radius: 0.375rem;\
+            font-weight: 600;\
+            transition: all 0.2s ease;\
+        \}\
+        \
+        .sayda-btn-secondary:hover \{\
+            background-color: var(--light-bg);\
+        \}\
+        \
+        .sayda-card \{\
+            background-color: white;\
+            border-radius: 0.5rem;\
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);\
+            padding: 1.5rem;\
+            margin-bottom: 1.5rem;\
+        \}\
+        \
+        .sayda-input-group \{\
+            margin-bottom: 1.5rem;\
+        \}\
+        \
+        .sayda-input-label \{\
+            display: block;\
+            font-weight: 500;\
+            margin-bottom: 0.5rem;\
+        \}\
+        \
+        .sayda-input \{\
+            width: 100%;\
+            padding: 0.75rem;\
+            border: 1px solid var(--border-color);\
+            border-radius: 0.375rem;\
+        \}\
+        \
+        .sayda-input:focus \{\
+            outline: none;\
+            border-color: var(--primary-light);\
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);\
+        \}\
+        \
+        .sayda-select \{\
+            width: 100%;\
+            padding: 0.75rem;\
+            border: 1px solid var(--border-color);\
+            border-radius: 0.375rem;\
+            background-color: white;\
+        \}\
+        \
+        .sayda-badge \{\
+            display: inline-block;\
+            background-color: var(--secondary-color);\
+            color: white;\
+            padding: 0.25rem 0.75rem;\
+            border-radius: 9999px;\
+            font-weight: 600;\
+            font-size: 0.875rem;\
+        \}\
+        \
+        .sayda-toggle \{\
+            position: relative;\
+            display: inline-block;\
+            width: 60px;\
+            height: 34px;\
+        \}\
+        \
+        .sayda-toggle input \{ \
+            opacity: 0;\
+            width: 0;\
+            height: 0;\
+        \}\
+        \
+        .sayda-slider \{\
+            position: absolute;\
+            cursor: pointer;\
+            top: 0;\
+            left: 0;\
+            right: 0;\
+            bottom: 0;\
+            background-color: #ccc;\
+            transition: .4s;\
+            border-radius: 34px;\
+        \}\
+        \
+        .sayda-slider:before \{\
+            position: absolute;\
+            content: "";\
+            height: 26px;\
+            width: 26px;\
+            left: 4px;\
+            bottom: 4px;\
+            background-color: white;\
+            transition: .4s;\
+            border-radius: 50%;\
+        \}\
+        \
+        input:checked + .sayda-slider \{\
+            background-color: var(--primary-color);\
+        \}\
+        \
+        input:focus + .sayda-slider \{\
+            box-shadow: 0 0 1px var(--primary-color);\
+        \}\
+        \
+        input:checked + .sayda-slider:before \{\
+            transform: translateX(26px);\
+        \}\
+        \
+        .sayda-range \{\
+            -webkit-appearance: none;\
+            width: 100%;\
+            height: 8px;\
+            border-radius: 5px;  \
+            background: #E5E7EB;\
+            outline: none;\
+            padding: 0;\
+            margin: 0;\
+        \}\
+        \
+        .sayda-range::-webkit-slider-thumb \{\
+            -webkit-appearance: none;\
+            appearance: none;\
+            width: 20px;\
+            height: 20px;\
+            border-radius: 50%; \
+            background: var(--primary-color);\
+            cursor: pointer;\
+        \}\
+        \
+        .sayda-range::-moz-range-thumb \{\
+            width: 20px;\
+            height: 20px;\
+            border-radius: 50%;\
+            background: var(--primary-color);\
+            cursor: pointer;\
+        \}\
+        \
+        .sayda-range-value \{\
+            display: inline-block;\
+            position: relative;\
+            width: 60px;\
+            color: #fff;\
+            line-height: 20px;\
+            text-align: center;\
+            border-radius: 3px;\
+            background: var(--primary-color);\
+            padding: 5px 10px;\
+            margin-left: 10px;\
+        \}\
+        \
+        .chart-container \{\
+            height: 400px;\
+            margin-bottom: 2rem;\
+        \}\
+        \
+        .result-card \{\
+            background-color: #F3F4F6;\
+            border-left: 4px solid var(--primary-color);\
+            padding: 1.5rem;\
+            margin-bottom: 1rem;\
+            border-radius: 0.375rem;\
+        \}\
+        \
+        .modal \{\
+            display: none;\
+            position: fixed;\
+            z-index: 1000;\
+            left: 0;\
+            top: 0;\
+            width: 100%;\
+            height: 100%;\
+            overflow: auto;\
+            background-color: rgba(0,0,0,0.4);\
+        \}\
+        \
+        .modal-content \{\
+            background-color: #fefefe;\
+            margin: 10% auto;\
+            padding: 20px;\
+            border: 1px solid #888;\
+            width: 80%;\
+            max-width: 500px;\
+            border-radius: 0.5rem;\
+        \}\
+        \
+        .close \{\
+            color: #aaa;\
+            float: right;\
+            font-size: 28px;\
+            font-weight: bold;\
+        \}\
+        \
+        .close:hover,\
+        .close:focus \{\
+            color: black;\
+            text-decoration: none;\
+            cursor: pointer;\
+        \}\
+        \
+        @media (max-width: 768px) \{\
+            .sayda-container \{\
+                padding: 0 0.5rem;\
+            \}\
+            \
+            .chart-container \{\
+                height: 300px;\
+            \}\
+        \}\
+    </style>\
+</head>\
+<body>\
+    <!-- Header -->\
+    <header class="sayda-header">\
+        <div class="sayda-container">\
+            <div class="flex justify-between items-center">\
+                <div class="flex items-center">\
+                    <!-- Placeholder for Sayda.ai logo -->\
+                    <h1 class="text-xl font-bold text-indigo-600">Sayda.ai</h1>\
+                </div>\
+                <nav class="hidden md:block">\
+                    <ul class="flex space-x-6">\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Solutions</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Features</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Pricing</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Resources</a></li>\
+                    </ul>\
+                </nav>\
+                <div>\
+                    <button class="sayda-btn-primary">Get Started</button>\
+                </div>\
+            </div>\
+        </div>\
+    </header>\
+\
+    <!-- Main Content -->\
+    <main class="sayda-container py-10">\
+        <h1 class="text-3xl md:text-4xl font-bold text-center mb-8">Universal Lead Response ROI Calculator \'96 Instantly See Your Gains With Sayda.ai</h1>\
+        \
+        <div class="grid md:grid-cols-12 gap-8">\
+            <!-- Input Form Section -->\
+            <div class="md:col-span-5">\
+                <div class="sayda-card">\
+                    <h2 class="text-xl font-bold mb-6">Input Your Business Details</h2>\
+                    \
+                    <div class="sayda-input-group">\
+                        <label for="industry" class="sayda-input-label">Industry</label>\
+                        <select id="industry" class="sayda-select">\
+                            <option value="real_estate">Real Estate</option>\
+                            <option value="insurance">Insurance</option>\
+                            <option value="legal">Legal</option>\
+                            <option value="home_services">Home Services</option>\
+                            <option value="ecommerce">E-commerce</option>\
+                            <option value="education">Online Education</option>\
+                            <option value="financial">Financial Services</option>\
+                            <option value="saas">SaaS</option>\
+                            <option value="agency">Agency/Marketing</option>\
+                            <option value="other">Other</option>\
+                        </select>\
+                    </div>\
+                    \
+                    <div class="sayda-input-group">\
+                        <label for="company_size" class="sayda-input-label">Company Size</label>\
+                        <select id="company_size" class="sayda-select">\
+                            <option value="10-25">10\'9625 employees</option>\
+                            <option value="26-50">26\'9650 employees</option>\
+                            <option value="51-100">51\'96100 employees</option>\
+                            <option value="101-250">101\'96250 employees</option>\
+                        </select>\
+                    </div>\
+                    \
+                    <div class="sayda-input-group">\
+                        <label for="daily_leads" class="sayda-input-label">Average inbound calls or qualified leads per day</label>\
+                        <div class="flex items-center">\
+                            <input type="range" id="daily_leads" class="sayda-range" min="10" max="500" value="50">\
+                            <span id="daily_leads_value" class="sayda-range-value">50</span>\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="sayda-input-group">\
+                        <label for="missed_leads" class="sayda-input-label">Current % of calls/leads not reached within 5 minutes</label>\
+                        <div class="flex items-center">\
+                            <input type="range" id="missed_leads" class="sayda-range" min="5" max="60" value="30">\
+                            <span id="missed_leads_value" class="sayda-range-value">30%</span>\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="sayda-input-group">\
+                        <label for="revenue_per_lead" class="sayda-input-label">Average revenue (or margin) per converted lead</label>\
+                        <div class="relative">\
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>\
+                            <input type="number" id="revenue_per_lead" class="sayda-input pl-8" min="10" max="10000" value="500">\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="sayda-input-group">\
+                        <label for="staff_cost" class="sayda-input-label">Monthly cost of call/lead-handling staff</label>\
+                        <div class="relative">\
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>\
+                            <input type="number" id="staff_cost" class="sayda-input pl-8" min="1000" max="20000" value="5000">\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="sayda-input-group">\
+                        <label for="staff_hours" class="sayda-input-label">Weekly staff hours spent on phone or follow-up tasks</label>\
+                        <div class="flex items-center">\
+                            <input type="range" id="staff_hours" class="sayda-range" min="5" max="60" value="20">\
+                            <span id="staff_hours_value" class="sayda-range-value">20 h</span>\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="sayda-input-group">\
+                        <label class="sayda-input-label">After-hours support needed?</label>\
+                        <div class="flex items-center">\
+                            <label class="sayda-toggle mr-3">\
+                                <input type="checkbox" id="after_hours">\
+                                <span class="sayda-slider"></span>\
+                            </label>\
+                            <span id="after_hours_text">No</span>\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="sayda-input-group">\
+                        <label for="conversion_rate" class="sayda-input-label">Current conversion rate from initial inquiry to sale (%)</label>\
+                        <div class="flex items-center">\
+                            <input type="range" id="conversion_rate" class="sayda-range" min="5" max="60" value="20">\
+                            <span id="conversion_rate_value" class="sayda-range-value">20%</span>\
+                        </div>\
+                    </div>\
+                </div>\
+            </div>\
+            \
+            <!-- Results Section -->\
+            <div class="md:col-span-7">\
+                <div class="sayda-card mb-8">\
+                    <h2 class="text-xl font-bold mb-6">Your Potential ROI with Sayda.ai</h2>\
+                    \
+                    <div class="bg-indigo-50 p-4 rounded-lg mb-6">\
+                        <h3 class="text-lg font-semibold text-indigo-800">Summary Impact</h3>\
+                        <p id="summary_banner" class="text-xl font-bold mt-2">Your company could add <span class="text-green-600">$0</span> in annual profit & free <span class="text-green-600">0</span> staff hours.</p>\
+                    </div>\
+                    \
+                    <div class="grid md:grid-cols-2 gap-4 mb-6">\
+                        <div class="result-card">\
+                            <h3 class="text-lg font-semibold">Monthly Revenue Gained</h3>\
+                            <p id="revenue_gained" class="text-2xl font-bold text-indigo-600">$0</p>\
+                            <p class="text-sm text-gray-600">From rescued leads</p>\
+                        </div>\
+                        \
+                        <div class="result-card">\
+                            <h3 class="text-lg font-semibold">Monthly Staff Cost Saved</h3>\
+                            <p id="staff_cost_saved" class="text-2xl font-bold text-indigo-600">$0</p>\
+                            <p class="text-sm text-gray-600">Through automation</p>\
+                        </div>\
+                        \
+                        <div class="result-card">\
+                            <h3 class="text-lg font-semibold">Total Monthly ROI</h3>\
+                            <p id="total_roi" class="text-2xl font-bold text-indigo-600">$0</p>\
+                            <p id="roi_percentage" class="text-sm text-gray-600">0% return</p>\
+                        </div>\
+                        \
+                        <div class="result-card">\
+                            <h3 class="text-lg font-semibold">Payback Period</h3>\
+                            <p id="payback_period" class="text-2xl font-bold text-indigo-600">0 months</p>\
+                            <p class="text-sm text-gray-600">Until full ROI</p>\
+                        </div>\
+                        \
+                        <div class="result-card">\
+                            <h3 class="text-lg font-semibold">12-Month Cumulative Impact</h3>\
+                            <p id="annual_impact" class="text-2xl font-bold text-indigo-600">$0</p>\
+                            <p class="text-sm text-gray-600">Total business impact</p>\
+                        </div>\
+                        \
+                        <div class="result-card">\
+                            <h3 class="text-lg font-semibold">Equivalent FTEs Avoided</h3>\
+                            <p id="ftes_avoided" class="text-2xl font-bold text-indigo-600">0</p>\
+                            <p class="text-sm text-gray-600">Full-time equivalents</p>\
+                        </div>\
+                    </div>\
+                    \
+                    <div class="chart-container">\
+                        <canvas id="roi_chart"></canvas>\
+                    </div>\
+                    \
+                    <div class="flex flex-col md:flex-row gap-4 mt-6">\
+                        <button id="email_report_btn" class="sayda-btn-primary flex-1 flex justify-center items-center">\
+                            <i class="fas fa-envelope mr-2"></i> Email Me a Detailed Report\
+                        </button>\
+                        <button id="book_demo_btn" class="sayda-btn-secondary flex-1 flex justify-center items-center">\
+                            <i class="fas fa-calendar-alt mr-2"></i> Book a Live Demo\
+                        </button>\
+                    </div>\
+                </div>\
+            </div>\
+        </div>\
+    </main>\
+    \
+    <!-- Footer -->\
+    <footer class="sayda-footer">\
+        <div class="sayda-container">\
+            <div class="grid md:grid-cols-4 gap-8">\
+                <div>\
+                    <h2 class="text-lg font-bold mb-4">Sayda.ai</h2>\
+                    <p class="text-gray-600">Revolutionizing lead response with intelligent automation.</p>\
+                </div>\
+                <div>\
+                    <h3 class="text-md font-bold mb-4">Solutions</h3>\
+                    <ul class="space-y-2">\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">For Service SMBs</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">For Digital-First Companies</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">For Distributed Sales Teams</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">For Agencies</a></li>\
+                    </ul>\
+                </div>\
+                <div>\
+                    <h3 class="text-md font-bold mb-4">Resources</h3>\
+                    <ul class="space-y-2">\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Blog</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Case Studies</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Knowledge Base</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">ROI Calculator</a></li>\
+                    </ul>\
+                </div>\
+                <div>\
+                    <h3 class="text-md font-bold mb-4">Contact</h3>\
+                    <ul class="space-y-2">\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Contact Us</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Request Demo</a></li>\
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600">Support</a></li>\
+                    </ul>\
+                </div>\
+            </div>\
+            <div class="mt-8 pt-8 border-t border-gray-200">\
+                <p class="text-center text-gray-600">\'a9 2023 Sayda.ai. All rights reserved.</p>\
+            </div>\
+        </div>\
+    </footer>\
+    \
+    <!-- Email Modal -->\
+    <div id="email_modal" class="modal">\
+        <div class="modal-content">\
+            <span class="close">&times;</span>\
+            <h2 class="text-xl font-bold mb-4">Get Your Detailed ROI Report</h2>\
+            <p class="mb-4">Enter your email below to receive a comprehensive breakdown of your potential ROI with Sayda.ai</p>\
+            <form id="email_form">\
+                <div class="sayda-input-group">\
+                    <label for="user_email" class="sayda-input-label">Email Address</label>\
+                    <input type="email" id="user_email" class="sayda-input" placeholder="your@email.com" required>\
+                </div>\
+                <div class="sayda-input-group">\
+                    <label for="user_name" class="sayda-input-label">Full Name</label>\
+                    <input type="text" id="user_name" class="sayda-input" placeholder="Your Name" required>\
+                </div>\
+                <div class="sayda-input-group">\
+                    <label for="company_name" class="sayda-input-label">Company Name</label>\
+                    <input type="text" id="company_name" class="sayda-input" placeholder="Your Company" required>\
+                </div>\
+                <button type="submit" class="sayda-btn-primary w-full">Send Me The Report</button>\
+            </form>\
+        </div>\
+    </div>\
+    \
+    <script>\
+        // Constants for calculations\
+        const SAYDA_RESPONSE_REDUCTION = 0.8; // 80% reduction in missed/slow responses\
+        const SAYDA_CONVERSION_LIFT = 0.4; // 40% lift in conversion on saved leads\
+        const AUTOMATION_FACTOR = 0.7; // 70% of staff time saved\
+        const MONTHLY_HOURS = 160; // Hours in a work month\
+        const IMPLEMENTATION_COST = 1000; // Placeholder implementation cost\
+        const MONTHLY_SAYDA_FEE = 199; // Placeholder monthly fee\
+        \
+        // Chart instance\
+        let roiChart;\
+        \
+        // DOM elements\
+        const dailyLeadsSlider = document.getElementById('daily_leads');\
+        const dailyLeadsValue = document.getElementById('daily_leads_value');\
+        const missedLeadsSlider = document.getElementById('missed_leads');\
+        const missedLeadsValue = document.getElementById('missed_leads_value');\
+        const revenuePerLeadInput = document.getElementById('revenue_per_lead');\
+        const staffCostInput = document.getElementById('staff_cost');\
+        const staffHoursSlider = document.getElementById('staff_hours');\
+        const staffHoursValue = document.getElementById('staff_hours_value');\
+        const afterHoursToggle = document.getElementById('after_hours');\
+        const afterHoursText = document.getElementById('after_hours_text');\
+        const conversionRateSlider = document.getElementById('conversion_rate');\
+        const conversionRateValue = document.getElementById('conversion_rate_value');\
+        \
+        // Results elements\
+        const summaryBanner = document.getElementById('summary_banner');\
+        const revenueGained = document.getElementById('revenue_gained');\
+        const staffCostSaved = document.getElementById('staff_cost_saved');\
+        const totalRoi = document.getElementById('total_roi');\
+        const roiPercentage = document.getElementById('roi_percentage');\
+        const paybackPeriod = document.getElementById('payback_period');\
+        const annualImpact = document.getElementById('annual_impact');\
+        const ftesAvoided = document.getElementById('ftes_avoided');\
+        \
+        // Chart element\
+        const roiChartCanvas = document.getElementById('roi_chart');\
+        \
+        // Initialize the calculator\
+        function initCalculator() \{\
+            // Set up event listeners for all inputs\
+            dailyLeadsSlider.addEventListener('input', updateDailyLeadsValue);\
+            missedLeadsSlider.addEventListener('input', updateMissedLeadsValue);\
+            staffHoursSlider.addEventListener('input', updateStaffHoursValue);\
+            conversionRateSlider.addEventListener('input', updateConversionRateValue);\
+            afterHoursToggle.addEventListener('change', updateAfterHoursText);\
+            \
+            // Add event listeners for calculation updates\
+            const allInputs = [\
+                dailyLeadsSlider, missedLeadsSlider, revenuePerLeadInput, \
+                staffCostInput, staffHoursSlider, afterHoursToggle, \
+                conversionRateSlider, document.getElementById('industry'),\
+                document.getElementById('company_size')\
+            ];\
+            \
+            allInputs.forEach(input => \{\
+                input.addEventListener('input', calculateROI);\
+                input.addEventListener('change', calculateROI);\
+            \});\
+            \
+            // Initialize the chart\
+            initChart();\
+            \
+            // Initialize modal elements\
+            initModal();\
+            \
+            // Calculate initial values\
+            updateDailyLeadsValue();\
+            updateMissedLeadsValue();\
+            updateStaffHoursValue();\
+            updateConversionRateValue();\
+            updateAfterHoursText();\
+            calculateROI();\
+        \}\
+        \
+        // Input value updaters\
+        function updateDailyLeadsValue() \{\
+            dailyLeadsValue.textContent = dailyLeadsSlider.value;\
+        \}\
+        \
+        function updateMissedLeadsValue() \{\
+            missedLeadsValue.textContent = `$\{missedLeadsSlider.value\}%`;\
+        \}\
+        \
+        function updateStaffHoursValue() \{\
+            staffHoursValue.textContent = `$\{staffHoursSlider.value\} h`;\
+        \}\
+        \
+        function updateConversionRateValue() \{\
+            conversionRateValue.textContent = `$\{conversionRateSlider.value\}%`;\
+        \}\
+        \
+        function updateAfterHoursText() \{\
+            afterHoursText.textContent = afterHoursToggle.checked ? 'Yes' : 'No';\
+        \}\
+        \
+        // Format currency values\
+        function formatCurrency(value) \{\
+            return new Intl.NumberFormat('en-US', \{\
+                style: 'currency',\
+                currency: 'USD',\
+                minimumFractionDigits: 0,\
+                maximumFractionDigits: 0\
+            \}).format(value);\
+        \}\
+        \
+        // Format percentage values\
+        function formatPercentage(value) \{\
+            return new Intl.NumberFormat('en-US', \{\
+                style: 'percent',\
+                minimumFractionDigits: 0,\
+                maximumFractionDigits: 0\
+            \}).format(value / 100);\
+        \}\
+        \
+        // Main ROI calculation function\
+        function calculateROI() \{\
+            // Get input values\
+            const dailyLeads = parseInt(dailyLeadsSlider.value);\
+            const missedLeadsPercent = parseInt(missedLeadsSlider.value) / 100;\
+            const revenuePerLead = parseFloat(revenuePerLeadInput.value);\
+            const staffCost = parseFloat(staffCostInput.value);\
+            const staffHours = parseInt(staffHoursSlider.value);\
+            const conversionRate = parseInt(conversionRateSlider.value) / 100;\
+            const afterHoursNeeded = afterHoursToggle.checked;\
+            \
+            // Calculate value recovered\
+            const missedLeads = dailyLeads * missedLeadsPercent;\
+            const savedLeads = missedLeads * SAYDA_RESPONSE_REDUCTION;\
+            const additionalConversions = savedLeads * conversionRate * (1 + SAYDA_CONVERSION_LIFT);\
+            const monthlyValueRecovered = additionalConversions * revenuePerLead * 30; // Assuming 30 days in a month\
+            \
+            // Calculate time saved\
+            const monthlySavedHours = staffHours * 4 * AUTOMATION_FACTOR; // 4 weeks in a month\
+            const monthlyCostSaved = (monthlySavedHours / MONTHLY_HOURS) * staffCost;\
+            \
+            // Calculate total ROI\
+            const adjustedMonthlyCost = MONTHLY_SAYDA_FEE + (afterHoursNeeded ? 50 : 0); // Placeholder for after-hours cost\
+            const monthlyROI = monthlyValueRecovered + monthlyCostSaved - adjustedMonthlyCost;\
+            const roiPercent = (monthlyROI / adjustedMonthlyCost) * 100;\
+            \
+            // Calculate payback period\
+            const paybackMonths = IMPLEMENTATION_COST / monthlyROI;\
+            \
+            // Calculate 12-month impact\
+            const annualROI = monthlyROI * 12;\
+            \
+            // Calculate FTEs avoided\
+            const ftesValue = monthlySavedHours / MONTHLY_HOURS;\
+            \
+            // Update the result elements\
+            revenueGained.textContent = formatCurrency(monthlyValueRecovered);\
+            staffCostSaved.textContent = formatCurrency(monthlyCostSaved);\
+            totalRoi.textContent = formatCurrency(monthlyROI);\
+            roiPercentage.textContent = `$\{Math.round(roiPercent)\}% return`;\
+            \
+            // Format payback period in months or weeks\
+            let paybackText;\
+            if (paybackMonths < 1) \{\
+                paybackText = `$\{Math.round(paybackMonths * 4)\} weeks`;\
+            \} else \{\
+                paybackText = `$\{Math.round(paybackMonths * 10) / 10\} months`;\
+            \}\
+            paybackPeriod.textContent = paybackText;\
+            \
+            annualImpact.textContent = formatCurrency(annualROI);\
+            ftesAvoided.textContent = ftesValue.toFixed(1);\
+            \
+            // Update summary banner\
+            summaryBanner.innerHTML = `Your company could add <span class="text-green-600">$\{formatCurrency(annualROI)\}</span> in annual profit & free <span class="text-green-600">$\{Math.round(monthlySavedHours * 12)\}</span> staff hours.`;\
+            \
+            // Update the chart\
+            updateChart(monthlyValueRecovered, monthlyCostSaved, adjustedMonthlyCost);\
+        \}\
+        \
+        // Initialize the chart\
+        function initChart() \{\
+            const ctx = roiChartCanvas.getContext('2d');\
+            \
+            roiChart = new Chart(ctx, \{\
+                type: 'bar',\
+                data: \{\
+                    labels: ['Revenue Impact', 'Staff Cost Impact', 'Sayda Investment'],\
+                    datasets: [\
+                        \{\
+                            label: 'Without Sayda',\
+                            backgroundColor: '#E5E7EB',\
+                            data: [0, 0, 0]\
+                        \},\
+                        \{\
+                            label: 'With Sayda',\
+                            backgroundColor: '#4F46E5',\
+                            data: [0, 0, 0]\
+                        \}\
+                    ]\
+                \},\
+                options: \{\
+                    responsive: true,\
+                    maintainAspectRatio: false,\
+                    scales: \{\
+                        y: \{\
+                            beginAtZero: true,\
+                            title: \{\
+                                display: true,\
+                                text: 'Monthly Value ($)'\
+                            \},\
+                            ticks: \{\
+                                callback: function(value) \{\
+                                    return '$' + value.toLocaleString();\
+                                \}\
+                            \}\
+                        \}\
+                    \},\
+                    plugins: \{\
+                        legend: \{\
+                            position: 'top',\
+                        \},\
+                        tooltip: \{\
+                            callbacks: \{\
+                                label: function(context) \{\
+                                    let label = context.dataset.label || '';\
+                                    if (label) \{\
+                                        label += ': ';\
+                                    \}\
+                                    if (context.parsed.y !== null) \{\
+                                        label += new Intl.NumberFormat('en-US', \{\
+                                            style: 'currency',\
+                                            currency: 'USD'\
+                                        \}).format(context.parsed.y);\
+                                    \}\
+                                    return label;\
+                                \}\
+                            \}\
+                        \}\
+                    \}\
+                \}\
+            \});\
+        \}\
+        \
+        // Update the chart with new data\
+        function updateChart(revenueImpact, staffCostImpact, saydaCost) \{\
+            const currentStaffCost = parseFloat(staffCostInput.value);\
+            \
+            roiChart.data.datasets[0].data = [0, currentStaffCost, 0];\
+            roiChart.data.datasets[1].data = [revenueImpact, currentStaffCost - staffCostImpact, saydaCost];\
+            roiChart.update();\
+        \}\
+        \
+        // Initialize modal functionality\
+        function initModal() \{\
+            const modal = document.getElementById('email_modal');\
+            const btn = document.getElementById('email_report_btn');\
+            const closeBtn = document.getElementsByClassName('close')[0];\
+            const emailForm = document.getElementById('email_form');\
+            const demoBtn = document.getElementById('book_demo_btn');\
+            \
+            // Open modal\
+            btn.onclick = function() \{\
+                modal.style.display = 'block';\
+            \}\
+            \
+            // Close modal\
+            closeBtn.onclick = function() \{\
+                modal.style.display = 'none';\
+            \}\
+            \
+            // Close when clicking outside\
+            window.onclick = function(event) \{\
+                if (event.target == modal) \{\
+                    modal.style.display = 'none';\
+                \}\
+            \}\
+            \
+            // Form submission\
+            emailForm.onsubmit = function(e) \{\
+                e.preventDefault();\
+                const email = document.getElementById('user_email').value;\
+                const name = document.getElementById('user_name').value;\
+                const company = document.getElementById('company_name').value;\
+                \
+                // Show success message (in real implementation, this would send data to a server)\
+                emailForm.innerHTML = `<div class="p-4 bg-green-100 text-green-800 rounded-lg">\
+                    <h3 class="font-bold">Success!</h3>\
+                    <p>Thank you, $\{name\}! Your detailed ROI report has been sent to $\{email\}.</p>\
+                    <p class="mt-2">We'll also send you occasional updates about Sayda.ai services.</p>\
+                </div>`;\
+                \
+                // Close modal after 3 seconds\
+                setTimeout(function() \{\
+                    modal.style.display = 'none';\
+                \}, 3000);\
+            \}\
+            \
+            // Demo button\
+            demoBtn.onclick = function() \{\
+                // In a real implementation, this would open Calendly or similar\
+                alert('This would open Sayda.ai\\'s Calendly scheduling page.');\
+            \}\
+        \}\
+        \
+        // Initialize calculator on page load\
+        document.addEventListener('DOMContentLoaded', initCalculator);\
+    </script>\
+</body>\
+</html>}
